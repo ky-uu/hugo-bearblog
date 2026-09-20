@@ -10,17 +10,5 @@
   };
 </script>
 {{ if .Site.Params.vid }}
-<div class="player"
-     data-property='{
-       videoURL:"{{ .Site.Params.vid | safeHTML }}",
-       containment:"body",
-       useOnMobile:true,
-       showControls:false,
-       autoPlay:true,
-       mute:false,
-       startAt:146,
-       showYTLogo:false,
-       opacity:1,
-       stopMovieOnBlur: false
-     }'></div>
+  {{ .Site.Params.vid | safeHTML }}
 {{ end }}
