@@ -4,7 +4,7 @@
         --font-main: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
         --font-secondary: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New",
             monospace;
-        --font-scale: 1em;
+        --font-scale: 0.9em;
         --background-color: #fff;
         --heading-color: #000;
         --text-color: #000;
@@ -49,7 +49,7 @@
         word-break: keep-all;
         word-wrap: break-word;
         text-justify: inter-character;
-        letter-spacing: -2px;
+        letter-spacing: -1px;
     }
     content {
         text-align: justify;
@@ -142,6 +142,9 @@
         color: var(--code-color);
         padding-left: 20px;
         font-style: italic;
+    }
+    ul {
+    list-style-type: "- ";
     }
     footer {
         padding: 25px 0;
@@ -303,24 +306,7 @@
         height: auto !important;
     }
     #statuscafe-username {
-        display: inline;
-        color: var(--text-color);
-        background-color: var(--background-color);
-        padding: 0px 1.5px;
-        font-style: italic;
-        -webkit-box-decoration-break: clone;
-        box-decoration-break: clone;
-    }
-    #statuscafe-username a {
-        color: var(--link-color);
-        cursor: pointer;
-        text-decoration: none;
-        text-shadow: none;
-        font-weight: bold;
-    }
-    #statuscafe-username::after {
-    content: "\A";
-    white-space: pre;
+        display: none;
     }
     #statuscafe-content {
         display: inline;
