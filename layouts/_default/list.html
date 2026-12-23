@@ -23,12 +23,15 @@
     {{ end }}
 
     <article class="magazine-card">
-      {{ $images := findRE `!\[.*?\]\((https?://[^ )]+)` .RawContent 1 }}
-      {{ with $images }}
-        {{ $src := replaceRE `!\[.*?\]\((https?://[^ )]+).*` "$1" (index . 0) }}
-        <a href="{{ $.Permalink }}" class="magazine-thumb">
+      {{ $images := findRE `!\[.*?\]\(([^ )]+)` .RawContent 1 }}
+        {{ if $images }}
+          {{ $src := replaceRE `!\[.*?\]\(([^ )]+).*` "$1" (index $images 0) }}
+
+          {{ if hasPrefix $src "/" }}
+            {{ $src = absURL $src }}
+          {{ end }}
+
             <img src="{{ $src }}" alt="" loading="lazy">
-         </a>
       {{ end }}
 
       <div class="magazine-info">
