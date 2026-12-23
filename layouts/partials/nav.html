@@ -9,7 +9,7 @@
     {{ if not .IsHome }}
         {{ range .AllTranslations }}
             {{ if ne .Language.Lang $.Language.Lang }}
-            <a href="{{ .RelPermalink }}" onclick="localStorage.setItem('preferred-lang', '{{ .Language.Lang }}')">{{ if eq .Language.Lang "en" }}🔄 en{{ else if eq .Language.Lang "ko" }}🔄 한{{ end }}</a>
+            <a href="{{ .RelPermalink }}" onclick="localStorage.setItem('preferred-lang', '{{ .Language.Lang }}')">{{ if eq .Language.Lang "en" }}⇄ en{{ else if eq .Language.Lang "ko" }}⇄ 한{{ end }}</a>
             {{ end }}
         {{ end }}
     {{ end }}
