@@ -1,5 +1,6 @@
 {{ define "main" }}
-{{ if eq .Type "blog" }}{{ if not .Params.menu }}
+{{ if eq .Type "blog" }}
+  {{ if not .Params.menu }}
 <h1>{{ .Title | lower }}</h1>
 <p>
     <time datetime='{{( .Date.Format "02 January 2006 15:04:05 -07" | lower )}}'>
@@ -7,21 +8,18 @@
     </time>
     » {{ range (.GetTerms "tags") }}
     <a href="{{ .Permalink }}">{{ .LinkTitle | lower }}</a>
-    {{ end }}
+  {{ end }}
 </p>
-
-{{ end }}{{ end }}
-
-<content>
-  {{ .Content }}
-</content>
-
-{{ if or (eq .Section "blog") (eq .RelPermalink "/guestbook/") }}
-
-{{ if .Site.Params.commentJS }}
-  {{ .Site.Params.commentJS | safeHTML }}
+  {{ end }}
 {{ end }}
 
-{{ end }}
+  <content>
+    {{ .Content }}
+  </content>
 
+  {{ if or (eq .Section "blog") (eq .RelPermalink "/guestbook/") (eq .RelPermalink "/x/") }}
+    {{ if .Site.Params.commentJS }}
+      {{ .Site.Params.commentJS | safeHTML }}
+    {{ end }}
+  {{ end }}
 {{ end }}
