@@ -17,6 +17,8 @@
     {{ .Content }}
   </content>
 
+<br>
+
   {{ if or (eq .Section "blog") (eq .RelPermalink "/guestbook/") (eq .RelPermalink "/x/") }}
     {{ if .Site.Params.commentJS }}
       {{ .Site.Params.commentJS | safeHTML }}
