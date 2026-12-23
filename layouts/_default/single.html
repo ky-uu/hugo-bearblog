@@ -10,7 +10,6 @@
     {{ end }}
 </p>
 
-<hr>
 {{ end }}{{ end }}
 
 <content>
@@ -18,7 +17,6 @@
 </content>
 
 {{ if or (eq .Section "blog") (eq .RelPermalink "/guestbook/") }}
-<hr>
 
 {{ if .Site.Params.commentJS }}
   {{ .Site.Params.commentJS | safeHTML }}
