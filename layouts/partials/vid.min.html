@@ -1,5 +1,145 @@
 {{- $rawVid := .Site.Params.vid | default "" -}}
 {{- $startAt := .Site.Params.startAt | default 0 -}}
 {{- if $rawVid -}}
-<div id="yt-bg-wrap" class="yt-bg" aria-hidden="true"><div id="yt-bg-player"></div></div><script>(function(){const raw=`{{ $rawVid }}`.trim(),startSeconds=Number("{{ $startAt }}")||0,match=raw.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/),videoId=match?match[1]:raw;if(!videoId||videoId.length!==11)return;const isMobile=/iPhone|iPad|iPod|Android/i.test(navigator.userAgent);function initPlayer(){new YT.Player("yt-bg-player",{videoId,playerVars:{autoplay:1,mute:1,controls:0,disablekb:1,fs:0,iv_load_policy:3,loop:0,cc_load_policy:0,start:startSeconds,playsinline:1,rel:0},events:{onReady:function(e){const iframe=e.target.getIframe();if(iframe){iframe.setAttribute("referrerpolicy","strict-origin-when-cross-origin");iframe.setAttribute("allow","autoplay; encrypted-media")}e.target.mute();e.target.playVideo();if(!isMobile){document.addEventListener("click",function(){if(e.target.isMuted()){e.target.unMute();e.target.setVolume(100)}else{e.target.mute()}},{once:true})}},onStateChange:function(e){if(e.data===YT.PlayerState.PLAYING){e.target.unloadModule("captions");document.getElementById("yt-bg-wrap").classList.add("is-playing")}},onAutoplayBlocked:function(){console.warn("YouTube autoplay blocked")}}})}if(window.YT&&window.YT.Player)initPlayer();else{const previousCallback=window.onYouTubeIframeAPIReady;window.onYouTubeIframeAPIReady=function(){if(typeof previousCallback==="function")previousCallback();initPlayer()};if(!document.querySelector('script[src*="youtube.com/iframe_api"]')){const tag=document.createElement("script");tag.src="https://www.youtube.com/iframe_api";document.head.appendChild(tag)}}})();</script>
+<div id="yt-bg-wrap" class="yt-bg" aria-hidden="true">
+    <div id="yt-bg-player"></div>
+</div>
+
+<script>
+(function () {
+    const raw = `{{ $rawVid }}`.trim();
+    const startAt = Number("{{ $startAt }}") || 0;
+    const targetStart = startAt || 1;
+
+    const match = raw.match(
+        /(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|embed\/|shorts\/))([a-zA-Z0-9_-]{11})/
+    );
+
+    const videoId = match ? match[1] : raw;
+
+    if (!videoId || videoId.length !== 11) return;
+
+    const mobile =
+        /Android|iPhone|iPad|iPod/i.test(navigator.userAgent) ||
+        (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+
+    let player = null;
+    let startCheck = null;
+    let started = false;
+
+    function init() {
+        if (player) return;
+
+        player = new YT.Player("yt-bg-player", {
+            videoId: videoId,
+
+            playerVars: {
+                autoplay: 1,
+                controls: 0,
+                disablekb: 1,
+                fs: 0,
+                playsinline: 1,
+                rel: 0,
+                start: targetStart,
+                cc_load_policy: 0
+            },
+
+            events: {
+                onReady: function (e) {
+                    player = e.target;
+
+                    player.mute();
+                    player.setVolume(0);
+
+                    try {
+                        player.unloadModule("captions");
+                    } catch (err) {
+                        console.warn("Captions:", err);
+                    }
+
+                    player.playVideo();
+
+                    startCheck = setInterval(function () {
+                        if (!player) return;
+
+                        const duration = player.getDuration();
+
+                        if (!duration || duration <= 0) return;
+
+                        player.mute();
+                        player.setVolume(0);
+                        player.seekTo(targetStart, true);
+
+                        const loadedFraction =
+                            player.getVideoLoadedFraction();
+
+                        const canPlay =
+                            mobile ||
+                            loadedFraction >= targetStart / duration;
+
+                        if (
+                            player.getCurrentTime() >= targetStart &&
+                            canPlay
+                        ) {
+                            clearInterval(startCheck);
+                            startCheck = null;
+
+                            player.pauseVideo();
+                            player.seekTo(targetStart, true);
+
+                            setTimeout(function () {
+                                player.playVideo();
+                            }, 100);
+                        }
+                    }, 250);
+
+                    if (!mobile) {
+                        document.addEventListener("mousedown", function () {
+                            if (
+                                player &&
+                                player.getPlayerState() === YT.PlayerState.PLAYING
+                            ) {
+                                player.unMute();
+                                player.setVolume(100);
+                            }
+                        }, { once: true });
+                    }
+                },
+
+                onStateChange: function (e) {
+                    if (e.data === YT.PlayerState.PLAYING) {
+                        e.target.mute();
+                        e.target.setVolume(0);
+
+                        if (!started) {
+                            started = true;
+
+                            document
+                                .getElementById("yt-bg-wrap")
+                                .classList.add("is-playing");
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    if (window.YT && YT.Player) {
+        init();
+    } else {
+        const prev = window.onYouTubeIframeAPIReady;
+
+        window.onYouTubeIframeAPIReady = function () {
+            if (typeof prev === "function") prev();
+            init();
+        };
+
+        if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) {
+            const s = document.createElement("script");
+            s.src = "https://www.youtube.com/iframe_api";
+            document.head.appendChild(s);
+        }
+    }
+})();
+</script>
 {{- end -}}
