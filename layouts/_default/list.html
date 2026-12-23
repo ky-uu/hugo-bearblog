@@ -1,37 +1,54 @@
 {{ define "main" }}
-<content>
   {{ if .Data.Singular }}
-  <h1 style="margin-bottom:0">Filtered as <span style="text-shadow: 2px 2px 1px var(--cyan), 2px -1px 1px var(--magenta), -2px 1px 1px var(--yellow);">{{ .Title | lower }}</span></h1>
+    <h1 style="margin-bottom:0">
+      Filtered as <i>{{ .Title | lower }}</i>
+    </h1>
   {{ end }}
 
   {{ $currentYear := "" }}
+
   {{ range .Pages }}
     {{ $postYear := .Date.Format "2006" }}
+
     {{ if ne $postYear $currentYear }}
       {{ if ne $currentYear "" }}
-        </ul>
+        </div>
       {{ end }}
+
       <h1>{{ $postYear }}</h1>
-      <ul class="blog-posts">
+      <br>
+      <div class="magazine-grid">
+
       {{ $currentYear = $postYear }}
     {{ end }}
-    <li>
-      <span>
-        <time datetime='{{( .Date.Format "02 Jan" | lower )}}'>
-          {{( .Date.Format (default "02 Jan" .Site.Params.dateFormat) | lower )}}
+
+    <article class="magazine-card">
+      {{ $images := findRE `!\[.*?\]\((https?://[^ )]+)` .RawContent 1 }}
+      {{ with $images }}
+        {{ $src := replaceRE `!\[.*?\]\((https?://[^ )]+).*` "$1" (index . 0) }}
+        <a href="{{ $.Permalink }}" class="magazine-thumb">
+            <img src="{{ $src }}" alt="" loading="lazy">
+         </a>
+      {{ end }}
+
+      <div class="magazine-info">
+        <h2>
+          <a href="{{ .Permalink }}">{{ .Title | lower }}</a>
+        </h2>
+
+        <p>{{ .Summary | plainify | truncate 140 "..." }}</p>
+
+        <time datetime="{{ .Date.Format "2006-01-02" }}">
+          {{ .Date.Format (default "02 Jan" .Site.Params.dateFormat) | lower }}</i>
         </time>
-      </span>
-      <a href="{{ .Permalink }}">{{ .Title | lower }}</a>
-    </li>
+      </div>
+    </article>
+
   {{ else }}
-    <ul class="blog-posts">
-      <li>
-        No posts yet
-      </li>
-    </ul>
+    <p>No posts yet</p>
   {{ end }}
+
   {{ if gt (len .Pages) 0 }}
-    </ul>
+    </div>
   {{ end }}
-</content>
 {{ end }}
